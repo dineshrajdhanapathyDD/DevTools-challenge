@@ -1,0 +1,6 @@
+node_modules/
+dist/
+build-temp/
+.bb-data/
+.blocks-sandbox/
+*.js.map

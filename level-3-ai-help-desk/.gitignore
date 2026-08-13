@@ -1,0 +1,9 @@
+node_modules/
+.bb-data/
+.blocks-sandbox/
+dist/
+build-temp/
+*.js
+*.d.ts
+*.js.map
+!vite.config.ts

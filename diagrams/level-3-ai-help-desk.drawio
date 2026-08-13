@@ -1,0 +1,243 @@
+<mxfile host="app.diagrams.net" modified="2026-08-06T00:00:00.000Z" agent="draw.io" version="24.0.0">
+  <diagram id="level-3" name="Level 3 - AI Help Desk">
+    <mxGraphModel dx="1822" dy="1062" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="Level 3: AI Help Desk — Full Architecture" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#1a1a2e;" vertex="1" parent="1">
+          <mxGeometry x="450" y="20" width="600" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- USERS -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="customer" value="Customer&#xa;(React Browser)" style="shape=actor;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="200" width="100" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="agent-user" value="Agent&#xa;(React Browser)" style="shape=actor;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="680" width="100" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- AUTH -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="auth-cognito" value="AuthCognito&#xa;&#xa;• groups: ['agent']&#xa;• requireAuth(context) → 401&#xa;• requireRole(context, 'agent') → 403&#xa;• selfSignUp: true&#xa;• Password policy: 8+ chars, digits&#xa;• codeDelivery callback" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c8e6c9;strokeColor=#2e7d32;fontSize=10;align=left;spacingLeft=12;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="260" y="80" width="240" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- CUSTOMER API -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="api-customer" value="Customer APIs (requireAuth)&#xa;&#xa;• chatWithAgent(message, conversationId?)&#xa;• createTicket(subject, description)&#xa;• listMyTickets()&#xa;• searchKnowledge(query)&#xa;• getConversation(conversationId)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#f57c00;fontSize=10;align=left;spacingLeft=12;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="260" y="280" width="260" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- RATE LIMITER -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="rate-limiter" value="Rate Limiter&#xa;&#xa;• 10 requests / minute / user&#xa;• Fixed-window algorithm&#xa;• Conditional writes (ifNotExists + ifFieldEquals)&#xa;• Bounded retries (max 3)&#xa;• Rejects BEFORE Agent invocation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffcdd2;strokeColor=#c62828;fontSize=10;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="260" y="440" width="260" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- AGENT API -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="api-agent" value="Agent APIs (requireRole 'agent')&#xa;&#xa;• listOpenTickets()&#xa;• getAllTickets()&#xa;• updateTicketStatus(customerId, ticketId, status)&#xa;• subscribeTickets() → Realtime channel&#xa;• uploadDocument(filename, content)&#xa;• listDocuments()&#xa;• downloadDocument(path)&#xa;• deleteDocument(path)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#f57c00;fontSize=10;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="260" y="610" width="260" height="190" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- AI AGENT -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="ai-agent" value="Agent Building Block&#xa;&#xa;Model: Bedrock (deployed) / Canned (local)&#xa;systemPrompt: Support agent instructions&#xa;toolContextSchema: { userId: string }&#xa;Conversation persistence (DynamoDB)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#7b1fa2;fontSize=10;align=left;spacingLeft=12;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="620" y="120" width="280" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- TOOLS -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="tool-search" value="Tool: searchHelpDocs&#xa;&#xa;• kb.retrieve(query, maxResults: 3)&#xa;• Emit KnowledgeRetrievalLatency metric&#xa;• Log: retrieval completed&#xa;• Return: answer + source + score" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ede7f6;strokeColor=#5e35b1;fontSize=10;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="80" width="250" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tool-ticket" value="Tool: createTicket&#xa;&#xa;• tickets.put(ticket)&#xa;• Emit TicketsCreated metric&#xa;• Log: ticket created&#xa;• realtime.publish('tickets', 'all', snapshot)&#xa;• Return: ticketId + status" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ede7f6;strokeColor=#5e35b1;fontSize=10;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="230" width="250" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- KNOWLEDGE BASE -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="kb" value="KnowledgeBase&#xa;&#xa;source: ./aws-blocks/knowledge/&#xa;&#xa;• getting-started.md&#xa;• technical-support.md&#xa;• billing-faq.md&#xa;• account-management.md&#xa;&#xa;Local: TF-IDF search&#xa;AWS: Bedrock KB + S3 Vectors" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#7b1fa2;fontSize=10;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="80" width="220" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- DATA TABLES -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="tickets-table" value="DistributedTable: TICKETS&#xa;&#xa;PK: customerId | SK: ticketId&#xa;Index: byStatus (PK: status, SK: createdAt)&#xa;Fields: subject, description, status,&#xa;        createdAt, updatedAt, version&#xa;Optimistic concurrency: ifFieldEquals" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#fff9c4;strokeColor=#f9a825;fontSize=10;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="620" y="300" width="280" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rl-table" value="DistributedTable: RATE-LIMITS&#xa;&#xa;PK: userId | SK: windowKey&#xa;Fields: count, version&#xa;Conditional: ifNotExists + ifFieldEquals" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#fff9c4;strokeColor=#f9a825;fontSize=10;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="620" y="490" width="280" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- REALTIME -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="realtime" value="Realtime (WebSocket)&#xa;&#xa;Namespace: tickets&#xa;Channel: 'all'&#xa;Payload: full ticket snapshot&#xa;Subscribe: agent-only&#xa;Publish: on create + update" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#388e3c;fontSize=10;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="400" width="250" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- FILE BUCKET -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="filebucket" value="FileBucket: help-uploads&#xa;&#xa;Path prefix: help-staging/&#xa;Allowed extensions: .md, .txt&#xa;Max size: 5 MB&#xa;Validation: filename + content&#xa;Access: agent-only (requireRole)&#xa;Methods: put, scan, get, delete" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce4ec;strokeColor=#c62828;fontSize=10;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="620" y="660" width="280" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- OBSERVABILITY -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="logger" value="Logger (Structured JSON)&#xa;&#xa;• ticket created&#xa;• ticket updated&#xa;• upload accepted / rejected&#xa;• retrieval completed&#xa;• agent success / failure&#xa;• rate-limit rejection&#xa;&#xa;Never logs: prompts, content, secrets, URLs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9c4;strokeColor=#f9a825;fontSize=10;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="570" width="250" height="180" as="geometry" />
+        </mxCell>
+
+        <mxCell id="metrics" value="Metrics (CloudWatch EMF)&#xa;&#xa;• TicketsCreated (Count)&#xa;• HelpDocsStaged (Count)&#xa;• AgentRequests (Count)&#xa;• AgentErrors (Count)&#xa;• RateLimitRejected (Count)&#xa;• KnowledgeRetrievalLatency (ms)&#xa;&#xa;Namespace: HelpDesk" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9c4;strokeColor=#f9a825;fontSize=10;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="780" width="250" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- PERSISTENCE -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="storage" value=".bb-data/ (Local Persistence)&#xa;&#xa;• help-desk-app-auth/&#xa;• help-desk-app-tickets/&#xa;• help-desk-app-rate-limits/&#xa;• help-desk-app-help-uploads/&#xa;• help-desk-app-help-docs/&#xa;• help-desk-app-support-agent-*&#xa;&#xa;Survives restarts. Delete to reset." style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#f3e5f5;strokeColor=#7b1fa2;fontSize=10;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="350" width="220" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- ARROWS: Customer Flow -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="c1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#0288d1;" edge="1" parent="1" source="customer" target="auth-cognito">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c1l" value="signUp / signIn" style="edgeLabel;html=1;fontSize=9;fontStyle=2;" vertex="1" connectable="0" parent="c1">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="c2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#0288d1;" edge="1" parent="1" source="customer" target="api-customer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2l" value="chat / tickets / search" style="edgeLabel;html=1;fontSize=9;fontStyle=2;" vertex="1" connectable="0" parent="c2">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- ARROWS: Agent Flow -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="ag1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#6c8ebf;" edge="1" parent="1" source="agent-user" target="api-agent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ag1l" value="tickets / upload / subscribe" style="edgeLabel;html=1;fontSize=9;fontStyle=2;" vertex="1" connectable="0" parent="ag1">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- ARROWS: API → Rate Limiter → Agent -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="r1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;" edge="1" parent="1" source="api-customer" target="rate-limiter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r1l" value="check BEFORE Agent" style="edgeLabel;html=1;fontSize=9;fontColor=#c62828;" vertex="1" connectable="0" parent="r1">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="r2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;" edge="1" parent="1" source="rate-limiter" target="rl-table">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2l" value="conditional write" style="edgeLabel;html=1;fontSize=9;" vertex="1" connectable="0" parent="r2">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- ARROWS: API → AI Agent -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="ai1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#7b1fa2;" edge="1" parent="1" source="api-customer" target="ai-agent">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="560" y="345" /><mxPoint x="560" y="180" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ai1l" value="stream(message, context)" style="edgeLabel;html=1;fontSize=9;fontStyle=2;fontColor=#7b1fa2;" vertex="1" connectable="0" parent="ai1">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- ARROWS: Agent → Tools -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="t1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;strokeColor=#5e35b1;" edge="1" parent="1" source="ai-agent" target="tool-search">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t1l" value="searchHelpDocs(query)" style="edgeLabel;html=1;fontSize=9;fontColor=#5e35b1;" vertex="1" connectable="0" parent="t1">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="t2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;strokeColor=#5e35b1;" edge="1" parent="1" source="ai-agent" target="tool-ticket">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t2l" value="createTicket(subject, desc)" style="edgeLabel;html=1;fontSize=9;fontColor=#5e35b1;" vertex="1" connectable="0" parent="t2">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- ARROWS: Tools → Services -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="kb1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;" edge="1" parent="1" source="tool-search" target="kb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kb1l" value="retrieve(query, maxResults: 3)" style="edgeLabel;html=1;fontSize=9;" vertex="1" connectable="0" parent="kb1">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="tt1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;" edge="1" parent="1" source="tool-ticket" target="tickets-table">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tt1l" value="put(ticket)" style="edgeLabel;html=1;fontSize=9;" vertex="1" connectable="0" parent="tt1">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="tr1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;strokeColor=#388e3c;" edge="1" parent="1" source="tool-ticket" target="realtime">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tr1l" value="publish(snapshot)" style="edgeLabel;html=1;fontSize=9;fontColor=#388e3c;" vertex="1" connectable="0" parent="tr1">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- ARROWS: Agent APIs → Services -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <mxCell id="at1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;" edge="1" parent="1" source="api-agent" target="tickets-table">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="560" y="700" /><mxPoint x="560" y="375" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="at1l" value="query / update" style="edgeLabel;html=1;fontSize=9;" vertex="1" connectable="0" parent="at1">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="fb1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;" edge="1" parent="1" source="api-agent" target="filebucket">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fb1l" value="put / scan / get / delete" style="edgeLabel;html=1;fontSize=9;" vertex="1" connectable="0" parent="fb1">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="sub1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;strokeColor=#388e3c;" edge="1" parent="1" source="api-agent" target="realtime">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="560" y="750" /><mxPoint x="560" y="850" /><mxPoint x="1125" y="850" /><mxPoint x="1125" y="530" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sub1l" value="subscribeTickets()" style="edgeLabel;html=1;fontSize=9;fontColor=#388e3c;" vertex="1" connectable="0" parent="sub1">
+          <mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
